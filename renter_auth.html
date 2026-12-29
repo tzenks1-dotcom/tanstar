@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block title %}Renter {{ 'registration' if mode == 'register' else 'login' }} — Tanstar Rentals{% endblock %}
+{% block mainclass %}content-pad{% endblock %}
+{% block content %}
+<div class="room-detail" style="max-width:420px">
+  <div class="eyebrow dark-eyebrow">Renter account</div>
+  <h2>{{ 'Create a renter account' if mode == 'register' else 'Renter login' }}</h2>
+  <p class="muted">Find rooms, track applications and offers, and manage your viewing appointments.</p>
+  {% if errors %}<div class="errors">{% for error in errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+  <form class="application" method="post" style="border-top:none;padding-top:0">
+    {% if mode == 'register' %}
+    <label>Your name<input name="name" required value="{{ form.get('name','') }}"></label>
+    {% endif %}
+    <label>Email<input type="email" name="email" required autocomplete="email" value="{{ form.get('email','') }}"></label>
+    <label>Password<input type="password" name="password" required autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"></label>
+    {% if mode == 'register' %}
+    <label>Confirm password<input type="password" name="confirm" required autocomplete="new-password"></label>
+    {% endif %}
+    <button>{{ 'Create account' if mode == 'register' else 'Log in' }}</button>
+  </form>
+  {% if mode == 'login' %}
+  <p>New renter? <a href="{{ url_for('renter_register', next=request.args.get('next')) }}">Create a renter account</a></p>
+  {% else %}
+  <p><a href="{{ url_for('renter_login', next=request.args.get('next')) }}">Already have a renter account? Log in</a></p>
+  {% endif %}
+  <p><a href="{{ url_for('landlord_login') }}">Landlord login</a></p>
+</div>
+{% endblock %}

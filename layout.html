@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="{{ suite_language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TanstarSafeHousing{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <meta name="theme-color" content="#176653">
+  <script>
+    window.TANSTAR_I18N = {{ translation_data|tojson }};
+    window.TANSTAR_IDENTITY = {{ has_market_identity|tojson }};
+    window.tsTr = text => window.TANSTAR_I18N[text] || text;
+  </script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{{ 'low-data' if low_data else '' }}">
+  <div id="offline-banner" class="offline-banner" style="display:none">{{ tr("You are offline. Maps and live updates may be unavailable.") }}</div>
+  <header class="site">
+    <div class="nav-shell">
+      <a class="wordmark" href="{{ url_for('browse') }}" aria-label="TanstarSafeHousing home">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 15 16 6l11 9v11H5Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 26v-9h8v9" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
+        <span>Tanstar<span class="brand-accent">Safe</span>Housing<small>{{ tr("Gweru rentals") }}</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="{{ url_for('browse') }}">{{ tr('Explore') }}</a>
+        {% if current_landlord %}
+          <a href="{{ url_for('dashboard') }}">Landlord dashboard</a>
+          <a href="{{ url_for('nearby_requests') }}">Nearby requests</a>
+          <a href="{{ url_for('negotiations') }}">Negotiations</a>
+          <a href="{{ url_for('rental_centre') }}">Rental centre</a>
+        {% elif current_renter %}
+          <a href="{{ url_for('renter_dashboard') }}">Renter dashboard</a>
+          <a href="{{ url_for('request_a_room') }}">Request a room</a>
+          <a href="{{ url_for('my_applications') }}">My activity</a>
+          <a href="{{ url_for('saved_searches') }}">Saved searches</a>
+        {% endif %}
+      </nav>
+      <div class="nav-account">
+        {% if current_landlord %}
+          <a class="nav-login" href="{{ url_for('market_workspace') }}">Workspace</a>
+          <a class="nav-login" href="{{ url_for('notifications') }}">Alerts{% if notice_count %} ({{ notice_count }}){% endif %}</a>
+          <form method="post" action="{{ url_for('landlord_logout') }}"><button class="link-btn">Log out</button></form>
+          <a class="nav-primary" href="{{ url_for('list_a_room') }}">+ List a room</a>
+        {% elif current_renter %}
+          <a class="nav-login" href="{{ url_for('notifications') }}">Alerts{% if notice_count %} ({{ notice_count }}){% endif %}</a>
+          <form method="post" action="{{ url_for('renter_logout') }}"><button class="link-btn">Log out</button></form>
+        {% else %}
+          <a class="nav-login" href="{{ url_for('renter_login') }}">Renter login</a>
+          <a class="nav-primary" href="{{ url_for('landlord_login') }}">Landlord login</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <main class="{% block mainclass %}{% endblock %}">{% block content %}{% endblock %}</main>
+  <footer class="site-footer"><span>TanstarSafeHousing</span><span>{{ tr("Gweru rental marketplace") }}</span></footer>
+  <script>
+    function updateOnlineStatus() {
+      document.getElementById('offline-banner').style.display = navigator.onLine ? 'none' : 'block';
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+    let installPrompt;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); installPrompt = e;
+      const button = document.getElementById('install-app');
+      if (button) { button.hidden = false; button.onclick = async () => { await installPrompt.prompt(); button.hidden = true; }; }
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

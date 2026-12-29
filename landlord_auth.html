@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Log in' }} — TanstarSafeHousing{% endblock %}
+{% block mainclass %}content-pad{% endblock %}
+{% block content %}
+  <div class="room-detail" style="max-width:420px;">
+    <h2>{{ 'Create a landlord account' if mode == 'register' else 'Landlord login' }}</h2>
+    <p class="muted">Access your listings, applications, negotiations and rental management tools.</p>
+    <p class="muted" style="font-size:13.5px;margin-bottom:16px;">
+      {% if mode == 'register' %}
+        Needed to list rooms, respond to nearby requests, and manage your dashboard.
+      {% else %}
+        New here? <a href="{{ url_for('landlord_register', next=request.args.get('next')) }}">{{ tr("Create an account") }}</a> instead.
+      {% endif %}
+    </p>
+
+    {% if errors %}
+      <div class="errors">
+        {% for e in errors %}<div>{{ tr(e) }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    {% if mode == 'register' %}
+      <form class="application" method="post" action="{{ url_for('landlord_register', next=request.args.get('next')) }}" style="border-top:none;padding-top:0;">
+        <label>{{ tr("Your name") }}
+          <input required name="name" value="{{ form.name if form else '' }}">
+        </label>
+        <label>{{ tr("Email") }}
+          <input required type="email" name="email" value="{{ form.email if form else '' }}">
+        </label>
+        <label>{{ tr("Password") }}
+          <input required type="password" name="password" minlength="6">
+        </label>
+        <label>{{ tr("Confirm password") }}
+          <input required type="password" name="confirm" minlength="6">
+        </label>
+        <button type="submit">{{ tr("Create account") }}</button>
+      </form>
+    {% else %}
+      <form class="application" method="post" action="{{ url_for('landlord_login', next=request.args.get('next')) }}" style="border-top:none;padding-top:0;">
+        <label>{{ tr("Email") }}
+          <input required type="email" name="email" value="{{ form.email if form else '' }}">
+        </label>
+        <label>{{ tr("Password") }}
+          <input required type="password" name="password">
+        </label>
+        <button type="submit">{{ tr("Log in") }}</button>
+      </form>
+      
+    {% endif %}
+    <p><a href="{{ url_for('renter_login') }}">Looking for a rental? Renter login</a></p>
+  </div>
+{% endblock %}

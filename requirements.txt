@@ -1,0 +1,7 @@
+Flask
+Flask-SocketIO
+gunicorn
+Pillow
+
+paynow==1.0.8
+twilio>=9,<10

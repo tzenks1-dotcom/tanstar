@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block title %}Renter dashboard — Tanstar Rentals{% endblock %}
+{% block mainclass %}content-pad{% endblock %}
+{% block content %}
+<div class="flow-wrap growth">
+  <div class="eyebrow dark-eyebrow">Tanstar Rentals</div>
+  <h1>Renter dashboard</h1>
+  <p class="muted">Welcome, {{ current_renter.name }}. Track your search and rental activity here.</p>
+  <div class="growth-stats">
+    {% for label, count in [('Applications', applications|length), ('Room requests', requests|length), ('Offers', offers|length)] %}
+    <div class="flow-panel"><small>{{ label }}</small><strong>{{ count }}</strong></div>
+    {% endfor %}
+  </div>
+  <div class="workspace-actions">
+    <a class="btn-outline sage" href="{{ url_for('browse') }}">Explore rooms</a>
+    <a class="btn-outline" href="{{ url_for('request_a_room') }}">Request a room</a>
+    <a class="btn-outline" href="{{ url_for('saved_searches') }}">Saved searches & alerts</a>
+    <a class="btn-outline" href="{{ url_for('rental_centre') }}">Viewings & rental history</a>
+    <a class="btn-outline" href="{{ url_for('market_workspace') }}">Tenancy terms & receipts</a>
+  </div>
+  <section class="flow-panel">
+    <h2>Applications</h2>
+    {% for a in applications %}
+    <div class="app-row"><div><strong>{{ a.title }}</strong><div class="sub">Move-in {{ a.move_in }} · {{ a.status }}</div></div>
+      <a class="btn-outline" href="{{ url_for('market_chat', kind='application', item_id=a.id) }}">Chat</a>
+    </div>
+    {% else %}<p class="muted">You have no applications yet.</p>{% endfor %}
+  </section>
+  <section class="flow-panel">
+    <h2>Room requests</h2>
+    {% for r in requests %}
+    <div class="app-row"><div><strong>{{ r.area_label or r.type }}</strong><div class="sub">{{ r.type }} · US${{ r.budget }}/month · {{ r.status }} · {{ r.offer_count }} offers</div></div></div>
+    {% else %}<p class="muted">You have no room requests yet.</p>{% endfor %}
+  </section>
+  <section class="flow-panel">
+    <h2>Offers</h2>
+    {% for o in offers %}
+    <div class="app-row"><div><strong>{{ o.title }}</strong><div class="sub">US${{ o.price }}/month · {{ o.status }}</div></div>
+      <a class="btn-outline" href="{{ url_for('negotiation', offer_id=o.id) }}">View offer</a>
+    </div>
+    {% else %}<p class="muted">Offers from landlords will appear here.</p>{% endfor %}
+  </section>
+  <a class="btn-outline" href="{{ url_for('my_applications') }}">All activity</a>
+</div>
+{% endblock %}
